@@ -21,6 +21,7 @@ frontend/dist/
 
 # OS
 .DS_Store
+.gstack/
 /result/
 /results/
 framework/results/*
