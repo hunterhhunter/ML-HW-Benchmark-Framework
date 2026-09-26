@@ -5,7 +5,13 @@ Furiosa RNGD, Rebellions CA22, Mobilint ARIES에서 실행하고 최종 성공 �
 판정하는 절차다. 세 실행 모두 `src/main.py`가 조립하는 공통
 `BenchmarkRunner`와 ResultStore를 사용한다.
 
+다른 모델을 포함한 전체 검증 단계와 cross-NPU 비교 경계는
+[Cross-NPU Transformer·시계열 모델 검증 현황](cross-npu-model-validation.md)을
+함께 따른다.
+
 ## 고정 계약
+
+벤더별 검증 조건은 [공통 계약](cross-npu-model-validation.md#4-ttm-r2-공통-계약과-결과)을 참고한다.
 
 | 항목 | 값 |
 |---|---|
