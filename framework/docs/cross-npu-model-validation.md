@@ -32,7 +32,7 @@ tensor가 지정된 `rtol`/`atol` 안에서 일치하지 않았다는 진단 결
 
 | 모델 | Furiosa RNGD | Rebellions CA22 | Mobilint ARIES |
 |---|---|---|---|
-| Llama 3.1 8B | `full_benchmark_passed` | `device_smoke_passed`, `conditional` | `evidence_pending` |
+| Llama 3.1 8B | `full_benchmark_passed`, `device_smoke_passed` | `device_smoke_passed`, `conditional` | `device_smoke_passed` |
 | Llama 3.2 3B | `full_benchmark_passed`, `conditional` | `device_smoke_passed`, `conditional` | `evidence_pending` |
 | BERT SQuAD v1 | `compiled`, `device_smoke_passed`, `task_quality_measured` | `artifact_verified`, `compiled`, `device_smoke_passed`, `blocked` | `legacy_evidence`, `task_quality_measured` |
 | TTM-R2 | `full_benchmark_passed`, `parity_failed` | `artifact_verified`, `full_benchmark_passed`, `parity_failed` | `artifact_verified`, `full_benchmark_passed` |
@@ -40,6 +40,24 @@ tensor가 지정된 `rtol`/`atol` 안에서 일치하지 않았다는 진단 결
 따라서 “네 모델이 세 NPU에서 모두 실행됐다”는 운영 요약은 사용할 수 있지만,
 “네 모델 모두 세 NPU에서 동일한 범위의 full 품질·성능 검증을 마쳤다”거나
 “동일 정밀도와 동일 공식 지원 구성으로 비교했다”고 표현하면 안 된다.
+
+조건이 다른 lifecycle smoke만으로 벤더별 latency, throughput 또는 생성 품질을 비교하지 않는다.
+
+### 2.1 서버 실행과 artifact 준비 방식
+
+| 모델 | Furiosa RNGD | Rebellions CA22 | Mobilint ARIES |
+|---|---|---|---|
+| Llama 3.1 8B | Furiosa 배포 AOT artifact를 `furiosa-rngd`로 실행 | 기존 one-NPU seq512 준비 디렉터리를 `rbln-vllm`로 실행. `unsupported_single_npu_experiment` 유지 | 공식 Model Zoo W4V8 snapshot을 `mobilint-aries-llm`로 실행 |
+| Llama 3.2 3B | 로컬 checkpoint에서 만든 custom FXB를 `furiosa-rngd`로 실행. nearest-preset fallback이므로 조건부 | Optimum RBLN one-NPU seq512 준비 디렉터리를 `rbln-vllm`로 실행. 비공식 단일 NPU 실험 | 공식 Model Zoo snapshot을 `mobilint-aries-llm`로 실행 |
+| BERT SQuAD v1 | 로컬 checkpoint를 `furiosa-rngd-torch` 첫 추론에서 strict compile | offline으로 만든 3-input seq384 `.rbln`과 출력순서 sidecar를 `rbln-static`으로 실행 | task-specific `.mxq`와 `weight_dict.pth`를 `mobilint-aries`로 실행. token-to-embedding은 host 경계 |
+| TTM-R2 | 로컬 checkpoint를 `furiosa-rngd-torch --compile`로 strict compile | 검증된 `.rbln`을 `rbln-static`으로 실행 | 검증된 `.mxq`와 semantic tensor adapter를 `mobilint-aries`로 실행 |
+
+가상환경과 binary를 세 벤더에서 같게 만드는 방식이 아니라, 벤더별 SDK 환경에서
+동일 모델 의미·데이터·입출력 계약과 System E2E 경계를 고정한다. 공통 CLI는
+`src/main.py`이고, Llama는 `--model-path`/`--tokenizer-path`, static BERT와 TTM-R2는
+`--artifact`, Furiosa Torch 모델은 `--model-path`를 전달한다.
+
+Furiosa에서 `cv2`가 필요 없는 태스크를 실행할 수 있도록 각 태스크에서 필요한 의존성만 불러온다.
 
 ## 3. 검증 환경 snapshot
 
@@ -146,8 +164,10 @@ smoke에서는 엔진 실행과 async 회계, 종료 시 context 해제를 확�
 
 두 모델의 동기 및 async 실행 명령과 artifact 준비 계약은
 [Mobilint ARIES Transformer·LLM 실행 가이드](../../docs/mobilint-aries-transformers.md)에
-있다. 현재 중앙 ledger에는 성공 실행의 run ID, 전체 sample 수, tokenizer/checkpoint
-hash와 결과 CSV가 아직 없다. 이를 확보하기 전에는 `evidence_pending`으로 유지한다.
+있다. 모델 해제와 NPU 메모리 반환까지 확인한다.
+Llama 3.2 3B는 성공 실행 보고가 있으나 run ID, 전체 sample 수,
+tokenizer/checkpoint hash와 결과 CSV가 아직 중앙 ledger에 묶이지 않았으므로
+`evidence_pending`을 유지한다.
 
 ## 7. 공정한 비교를 위한 고정 계약
 
@@ -192,13 +212,16 @@ artifact precision, NPU 수, offload 경계와 vendor runtime 차이를 제거�
 
 ## 9. 남은 증거 수집 순서
 
-1. Furiosa 4.57.6 환경에서 TTM-R2 240-window full CSV를 새로 저장한다.
-2. Furiosa BERT SQuAD v1을 전체 또는 사전 고정한 sample 수로 실행한다.
-3. Mobilint BERT SQuAD 현재 `main.py` CSV, run ID, artifact hash와 package freeze를 묶는다.
-4. Rebellions BERT sidecar를 복구하고 context-masked evaluator로 전체 품질을 재검증한다.
-5. Mobilint Llama 3.1/3.2의 run ID, artifact/tokenizer hash와 smoke/full 범위를 수집한다.
-6. Llama 세 벤더의 prompt·sample order·generation parameter가 같은지 manifest로 고정한다.
-7. 공통 전력 collector의 domain과 System E2E 정렬을 검증한 뒤에만 전력 비교표를 연다.
+1. Llama 3.1 8B 세 벤더에서 같은 prompt·sample order·decoding과
+   `max_new_tokens`로 비교용 run을 새로 수행한다.
+2. Llama 3.1 8B 세 run의 artifact/tokenizer/checkpoint hash와 package snapshot을
+   결과 bundle에 추가한다.
+3. Mobilint Llama 3.2 3B의 run ID, artifact/tokenizer hash와 smoke/full 범위를 수집한다.
+4. Furiosa 4.57.6 환경에서 TTM-R2 240-window full CSV를 새로 저장한다.
+5. Furiosa BERT SQuAD v1을 전체 또는 사전 고정한 sample 수로 실행한다.
+6. Mobilint BERT SQuAD 현재 `main.py` CSV, run ID, artifact hash와 package freeze를 묶는다.
+7. Rebellions BERT sidecar를 복구하고 context-masked evaluator로 전체 품질을 재검증한다.
+8. 공통 전력 collector의 domain과 System E2E 정렬을 검증한 뒤에만 전력 비교표를 연다.
 
 새 결과는 비공개 기록에 보관한다. 기존 행을 덮어쓰지 않고 날짜, commit, 환경 snapshot과 run ID를 함께
 추가한다. 실패 attempt도 삭제하지 않으며 성공한 후속 실행과 별도로 보존한다.
