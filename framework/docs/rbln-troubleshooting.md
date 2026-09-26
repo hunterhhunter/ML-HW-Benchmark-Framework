@@ -706,9 +706,8 @@ Serving 특성은 `server_like`에서 target QPS를 명시해 별도로 측정�
 
 동일한 요청 범위와 queue 설정에서 완료 처리량, E2E latency, queue wait를 분리해 비교한다.
 
-`hw_accel_energy_j`는 benchmark process만의 에너지가 아니라 idle power를 포함한
-카드 전체 전력 적분값이다. 서로 다른 실행 시간의 total energy만 비교하지 말고
-samples, duration, power sample 수와 함께 해석한다.
+`--power-trace`의 whole-card W 시계열은 이전 monitor 요약과 수집 조건이 다르다.
+새 경로에서는 에너지를 계산하지 않는다.
 
 ### 8.3 Async 성공 조건
 
@@ -729,14 +728,14 @@ context가 해제됐는지는 별도의 `rbln-smi -j`에서 `contexts: []`로 �
 
 ### 8.4 Monitor sample이 적을 때
 
-10~100 sample smoke는 1~3개의 power sample만 남을 수 있다. Coverage 1.0은 시도한
-poll이 모두 성공했다는 뜻이지 충분한 시간 해상도를 뜻하지 않는다. Utilization,
-temperature, power, energy를 모델 간 비교할 때는 다음을 같이 저장한다.
+짧은 smoke라도 `--power-trace`는 3초 기준 구간과 추론 시작·종료 경계 표본을
+남긴다. 그러나 짧은 inference는 장치 전력 갱신 주기보다 짧을 수 있으므로 많은
+표본이나 부하 변화를 보장하지 않는다. 다음 항목을 함께 저장한다.
 
-- `hw_accel_monitor_attempts`
-- `hw_accel_monitor_successes`
-- `hw_accel_monitor_coverage`
-- `hw_accel_power_samples`
+- `power_trace_status`, `power_trace_sample_count`
+- `power_trace_path`, `power_trace_sha256`
+- CSV의 `phase`, `sample_status`, `query_latency_ms`
+- `power_monitor_source=rbln-smi-json`, `power_scope=whole_card`
 - 전체 실행 시간과 sample 수
 
 ## 9. 최종 검증 상태
