@@ -13,26 +13,31 @@ DEEPX DX-M1, Mobilint Regulus에서 **실제로 확인된 범위**를 적는다.
   계산한다.
 - 검증 기록은 ImageNet-1K validation의 `val_protocol_v2_5000` 5,000장과
   `val_protocol_v2_5000_labels.txt`를 사용한다. 당시 label 파일 SHA-256은
-  `f3bcd181daa7d04115e3872fe6332151b855658840fab9dbfc4c00367535d9ac`이다.
+  [별도 기록](resnet50-sha256.md)에 있다.
   이미지 목록·순서도 별도로 맞춰야 한다. Hailo-10H의 2026-10-17 실행은 별도
   입력 복사 디렉터리를 사용했으므로 동일 label hash만으로 이미지 파일 동일성을
   증명하지 않는다.
 - [공통 모델 프로필](../../src/core/model_profiles.py)의 기본 ONNX는 Kalray 경로다.
-  아래 HEF·DXNN·MXQ가 그 ONNX에서 생성됐다는 뜻이 아니다. 벤더 제공 HEF·DXNN의
-  원천 checkpoint와 컴파일 recipe는 실행 기록에 묶여 있지 않다. 이 artifact들의
-  Top-1 수치를 동일 가중치의 NPU 정확도 차이로 해석하지 않는다.
+  아래 HEF·DXNN·MXQ가 그 ONNX에서 생성됐다는 뜻이 아니다.
+- **Hailo-8·Hailo-10H·DEEPX는 각 벤더가 제공한 사전 컴파일 모델**(HEF·DXNN)을
+  사용했다. 프레임워크에서 다시 컴파일하지 않았다. 이 artifact의 원천 checkpoint와
+  컴파일 recipe는 실행 기록에 묶여 있지 않다.
+- **Regulus는 연구팀이 컴파일한 MXQ**를 사용했다. TorchVision ImageNet-1K V2
+  source ONNX와 ImageNet train 1,024장 calibration을 사용한 QBCompiler 1.1.2
+  산출물이며, 벤더 제공 MXQ가 아니다. 출처가 다른 이 artifact들의 Top-1 수치를
+  동일 가중치의 NPU 정확도 차이로 해석하지 않는다.
 
 ## 확인된 조합
 
-SHA-256은 **실행 당시 기록된 artifact 값**이다. 파일명만 맞춰 실행하지 말고
-새 장비에서 `sha256sum`으로 확인한다.
+artifact와 label의 SHA-256은 [ResNet50 SHA-256 기록](resnet50-sha256.md)에
+분리했다. 새 장비에서 파일명뿐 아니라 checksum을 대조한다.
 
-| target / 실행 환경 | artifact SHA-256 | 실행 모드 |
+| target / 실행 환경 | 사용 artifact | 실행 모드 |
 |---|---|---|
-| `hailo8` / HailoRT 4.24.0 | `resnet_v1_50_8.hef` — `6dc70520ce6306ff1082041d1e796ff3165813e1e003603019c9e27cc11de55c` | 동기 `e2e`, `async_queue` 품질·런타임 패스 |
-| `hailo10h` / HailoRT 5.3.0 | `resnet_v1_50_10.hef` — `9ecbca3ac07420968fdd013bd82597483f5b8a1a9839c22ab92c0a995e93ab50` | 동기 `e2e`, `async_queue` 품질·런타임 패스 |
-| `deepx` / DX-RT 3.4.0 | `resnet50_224x224.dxnn` — `c95e4d35430957c3d9faa524a719fdbd276602e575c8b1f9731cbc28311ba7ee` | 동기 `e2e`, `async_queue` 품질·런타임 패스 |
-| `mobilint-regulus` / qbruntime 1.2.0 | `model.mxq` — `ca967bb5b972a7cb38f1bf490ca335630b8d5710d4a916432587032a87b85fd0` | `async_queue` runtime-only 패스 |
+| `hailo8` / HailoRT 4.24.0 | 벤더 제공 `resnet_v1_50_8.hef` | 동기 `e2e`, `async_queue` 품질·런타임 패스 |
+| `hailo10h` / HailoRT 5.3.0 | 벤더 제공 `resnet_v1_50_10.hef` | 동기 `e2e`, `async_queue` 품질·런타임 패스 |
+| `deepx` / DX-RT 3.4.0 | 벤더 제공 `resnet50_224x224.dxnn` | 동기 `e2e`, `async_queue` 품질·런타임 패스 |
+| `mobilint-regulus` / qbruntime 1.2.0 | 연구팀 컴파일 `model.mxq` | `async_queue` runtime-only 패스 |
 
 다른 이미지 cohort에서 같은 파일명을 쓸 때는 전처리 캐시를 분리한다. Regulus의 vendor-native E2E 품질과 프레임워크 runtime-only 기록을 구분한다.
 
@@ -66,7 +71,7 @@ export IMAGENET_ROOT=/absolute/path/to/imagenet_1k_protocol_v2
 export IMAGES="$IMAGENET_ROOT/val_protocol_v2_5000"
 export LABELS="$IMAGENET_ROOT/val_protocol_v2_5000_labels.txt"
 test -d "$IMAGES" && test -f "$LABELS"
-sha256sum "$LABELS"  # 위에 적힌 SHA-256과 대조
+sha256sum "$LABELS"  # 별도 SHA-256 기록과 대조
 ```
 
 각 명령의 artifact 변수를 해당 보드의 **실제 파일 경로**로 바꾸고, 먼저 20장
@@ -103,7 +108,7 @@ python3 src/main.py --model resnet50 --target deepx --no-compile \
 
 Hailo-8·Hailo-10H·DEEPX의 async 실행 예시는 `quality-and-runtime` 두 패스,
 batch 1, worker 4, offline 5,000장이다. 아래의 `TARGET`과 `ARTIFACT`를 같은
-행의 target·SHA-256에 맞춰 지정한다. 실행 전에 표의 SHA-256과 대조한다.
+행의 target과 [별도 SHA-256 기록](resnet50-sha256.md)에 맞춰 지정한다.
 
 ```bash
 export TARGET=hailo8  # hailo8, hailo10h, deepx 중 하나
