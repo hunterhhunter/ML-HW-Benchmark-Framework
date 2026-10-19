@@ -64,6 +64,7 @@ test('shows both edge power modes with their own latency metrics and no W4 in th
       async_runtime_ready_latency_p95_ms: 65.1254,
       async_runtime_ready_latency_p99_ms: 72.1256,
       async_queue_wait_p99_ms: 63.7504,
+      async_service_time_mean_ms: 6.1254,
       async_service_time_p99_ms: 8.3756,
       measurement_boundary: 'framework_runtime_call_return',
     },
@@ -87,8 +88,8 @@ test('shows both edge power modes with their own latency metrics and no W4 in th
   const syncRow = screen.getByRole('row', { name: /e2e-fixture/ })
   const asyncResultRow = screen.getByRole('row', { name: /async-fixture/ })
   expect(within(syncRow).getByText('평균 2.126 · P99 2.875')).toBeTruthy()
-  expect(within(asyncResultRow).getByText('P50 41.250 · P95 65.125 · P99 72.126')).toBeTruthy()
-  expect(within(asyncResultRow).getByText('큐 대기 P99 63.750 · 실행 P99 8.376')).toBeTruthy()
+  expect(within(asyncResultRow).getByText('평균 6.125 · P99 8.376')).toBeTruthy()
+  expect(within(asyncResultRow).queryByText(/P50|P95|큐 대기/)).toBeNull()
   expect(screen.getByText(/Jetson DC 입력 기준 시스템 전력/)).toBeTruthy()
   expect(screen.getByText('Async Runtime-call')).toBeTruthy()
   expect(screen.queryByText(/W4/)).toBeNull()
