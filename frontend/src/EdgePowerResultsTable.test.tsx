@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// All benchmark values in these tests are synthetic.
 import { afterEach, expect, test } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import EdgePowerResultsTable from './EdgePowerResultsTable'
@@ -18,4 +19,25 @@ test('missing archived energy stays unavailable rather than appearing as zero', 
     onToggleCompare={() => {}} onOpen={() => {}} onDelete={() => {}} />)
   const result = screen.getAllByRole('row')[1]
   expect(within(result).getByTitle('— J/sample').textContent).toBe('—')
+})
+
+test('REGULUS native E2E shows its actual boundary, sample count, and compact run ID', () => {
+  const runId = 'mobilint-regulus-resnet50-seed-abcdef123456'
+  const row = {
+    source_id: 'default', run_id: runId, model_name: 'resnet50', target_id: 'mobilint-regulus',
+    timestamp: 'now', task: 'IMAGE_CLASSIFICATION', backend: 'vendor-native', device: 'mobilint-regulus',
+    batch_size: '1', warmup_runs: '10', metadata: {},
+    metrics: { 'Average Latency (ms)': 24.7678, 'P99 Latency (ms)': 56.1257,
+      throughput_samples_per_sec: 40.375, 'reported_Top-1 %': 56.25 },
+    raw_row: { result_dataset: 'edge_report_5_5', mode: 'system-e2e', latency_boundary: 'system_e2e',
+      quality_metric: 'Top-1 %', samples_processed: '256' }, artifacts: {},
+  } as WebResult
+  render(<EdgePowerResultsTable rows={[row]} selectedKeys={new Set()}
+    onToggleCompare={() => {}} onOpen={() => {}} onDelete={() => {}} />)
+  const result = screen.getAllByRole('row')[1]
+  expect(within(result).getAllByText('System E2E')).toHaveLength(2)
+  expect(within(result).getByText('평균 24.768 · P99 56.126')).toBeTruthy()
+  expect(within(result).getByText('40.38')).toBeTruthy()
+  expect(within(result).getByText('256')).toBeTruthy()
+  expect(within(result).getByTitle(runId).textContent).toBe('abcdef123456')
 })
