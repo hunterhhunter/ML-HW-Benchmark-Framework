@@ -28,9 +28,9 @@ test('REGULUS native E2E shows runtime-call latency without a latency label', ()
     timestamp: 'now', task: 'IMAGE_CLASSIFICATION', backend: 'vendor-native', device: 'mobilint-regulus',
     batch_size: '1', warmup_runs: '10', metadata: {},
     metrics: { 'Average Latency (ms)': 8.1248, 'P99 Latency (ms)': 9.8752,
-      throughput_samples_per_sec: 40.375, 'reported_Top-1 %': 56.25 },
+      throughput_samples_per_sec: 40.375, 'Top-1 Accuracy': 56.25 },
     raw_row: { result_dataset: 'edge_report_5_5', mode: 'system-e2e', latency_boundary: 'runtime_call',
-      quality_metric: 'Top-1 %', samples_processed: '256' }, artifacts: {},
+      quality_metric: 'Top-1 Accuracy', samples_processed: '256' }, artifacts: {},
   } as WebResult
   render(<EdgePowerResultsTable rows={[row]} selectedKeys={new Set()}
     onToggleCompare={() => {}} onOpen={() => {}} onDelete={() => {}} />)
@@ -38,6 +38,7 @@ test('REGULUS native E2E shows runtime-call latency without a latency label', ()
   expect(within(result).getAllByText('System E2E')).toHaveLength(1)
   expect(within(result).getAllByRole('cell')[4].textContent).toBe('평균 8.125 · P99 9.875')
   expect(within(result).getByText('40.38')).toBeTruthy()
+  expect(within(result).getByText('Top-1 Accuracy 56.25%')).toBeTruthy()
   expect(within(result).getByText('256')).toBeTruthy()
   expect(within(result).getByTitle(runId).textContent).toBe('abcdef123456')
 })
