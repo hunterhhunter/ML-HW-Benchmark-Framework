@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// All benchmark values in these tests are synthetic.
 import { afterEach, expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import ResultsPanel from './ResultsPanel'
@@ -32,4 +33,39 @@ test('keeps source and run ID together and shows stored values without inference
   await screen.findByText(/schema_version/)
   fireEvent.click(screen.getByRole('button', { name: 'trace 읽기' }))
   await screen.findByText(/읽어 온 trace 진단/)
+})
+
+test('shows selected edge power throughput quality and system input energy in the results table', async () => {
+  const row = {
+    source_id: 'power-source', run_id: 'abc00001', model_name: 'resnet50',
+    timestamp: '2000-01-01 00:00:00', task: 'IMAGE_CLASSIFICATION', backend: 'hailort',
+    device: 'device0', target_id: 'hailo8', batch_size: '1', warmup_runs: '10',
+    metadata: { inference_mode: 'async_queue', worker_count: '4' },
+    metrics: {
+      result_dataset: 'edge_power_selected', mode: 'async-runtime-return-w4',
+      throughput_samples_per_sec: 320.125, 'Top-1 Accuracy': 62.25,
+      quality_metric: 'Top-1 Accuracy', incremental_mean_w: 2.56,
+      incremental_j_per_sample: 0.007996876220226474,
+      power_scope: 'jetson_dc_input', measurement_boundary: 'framework_runtime_call_return',
+    },
+    raw_row: { result_dataset: 'edge_power_selected', mode: 'async-runtime-return-w4',
+      quality_metric: 'Top-1 Accuracy', samples_processed: '256' },
+    artifacts: {},
+  }
+  vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+    const url = String(input)
+    if (url.endsWith('/results/sources')) return Response.json({ sources: [
+      { source_id: 'power-source', path: '/tmp/edge-power-selected.csv', exists: true },
+    ] })
+    if (url.includes('/results?source_id=power-source')) return Response.json({ total: 1, results: [row] })
+    throw new Error(url)
+  }))
+
+  render(<ResultsPanel onToggleCompare={() => {}} selectedKeys={new Set()} />)
+  await screen.findByText('320.13')
+  expect(screen.getByRole('columnheader', { name: '증가 에너지 (mJ/샘플)' })).toBeTruthy()
+  expect(screen.getByText('8.00')).toBeTruthy()
+  expect(screen.getByText('Top-1 Accuracy 62.25%')).toBeTruthy()
+  expect(screen.getByText(/Jetson DC 입력 기준 시스템 전력/)).toBeTruthy()
+  expect(screen.getByText(/Async Runtime-call · W4/)).toBeTruthy()
 })
