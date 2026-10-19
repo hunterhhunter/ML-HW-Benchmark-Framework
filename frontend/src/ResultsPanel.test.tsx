@@ -85,7 +85,7 @@ test('shows both edge power modes with their own latency metrics and no W4 in th
   expect(within(syncRow).getByText('평균 2.126 · P99 2.875')).toBeTruthy()
   expect(within(asyncResultRow).getByText('평균 6.125 · P99 8.376')).toBeTruthy()
   expect(within(asyncResultRow).queryByText(/P50|P95|큐 대기/)).toBeNull()
-  expect(screen.getByText(/Jetson DC 입력 기준 시스템 전력/)).toBeTruthy()
+  expect(screen.queryByText(/Jetson DC 입력 기준 시스템 전력/)).toBeNull()
   expect(screen.getByText('Async Runtime-call')).toBeTruthy()
   expect(screen.queryByText(/W4/)).toBeNull()
 })
