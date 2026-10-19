@@ -63,40 +63,6 @@ key를 직접 선택한다. 선택한 key마다 별도의 가로 막대 그래�
 표시일 뿐이다. 웹은 비교 가능 여부나 실험의 우열을 자동 판단하지 않는다.
 삭제는 CSV 행만 제거하고 details·trace는 남긴다.
 
-## 로컬 엣지 전력 결과를 웹에서 보기
-
-로컬 보관본에서 `selected-results.csv`와 각 회차의 `results.csv` 및
-`power-summary.json`을 대조해 웹용 CSV를 만든다. `ARCHIVE`는
-`edge-power` 디렉터리가 들어 있는 보관본의 절대 경로로 지정한다.
-
-```bash
-REPO=/path/to/ML-HW-Benchmark-Framework
-ARCHIVE=/absolute/path/to/archive
-cd "$REPO/backend"
-python3 -m app.services.edge_power_import \
-  "$ARCHIVE/edge-power/selected-results.csv" \
-  "$ARCHIVE" \
-  "$REPO/framework/results/edge-power-selected.csv"
-```
-
-웹 **결과** 화면의 CSV source 등록란에 생성된
-`$REPO/framework/results/edge-power-selected.csv`의 실제 절대 경로를 입력한다.
-등록한 CSV를 선택해 회차별 측정값과 실행 조건을 확인한다.
-표의 mJ/샘플은 보관본의
-`incremental_j_per_sample`(J/샘플)에 1,000을 곱한 표시값이다. 상세에는
-정확한 측정 구간과 원본·보관 경로가 남는다.
-
-동기 회차의 처리량·전력 구간은
-`system_e2e_after_warmup_including_evaluator_compute`다. 표에 함께 보이는
-평균·P99 지연시간은 Runtime 호출 구간의 기록으로, 위 구간의 System E2E
-지연시간을 뜻하지 않는다. 웹용 CSV는 동기·비동기 모두 `Average Latency (ms)`와
-`P99 Latency (ms)` 두 열에 표시한다. 비동기 값은 선택된 런타임 패스의 보관
-기록에서 가져오며, 평균은 `details`, P99는 `details`와 `results.csv`를 대조한다.
-정확한 산출 근거는 `selected_case`가 가리키는 원본 보관본에서 확인한다. 전력 범위인
-`jetson_dc_input`은 Jetson DC 입력 기준 시스템 전력이다. 보관본에 `manifest.sha256`이 있으면
-`$ARCHIVE/edge-power/`에서 `sha256sum -c manifest.sha256 --quiet`로 검사한다.
-서로 다른 보드의 입력 전력 차이에는 호스트의 영향도 포함된다.
-
 ## 상태와 지표 읽기
 
 동기 `e2e`는 명령이 오류 없이 끝나고 해당 CSV 행이 저장됐는지 확인한다.
