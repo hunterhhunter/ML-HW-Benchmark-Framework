@@ -37,18 +37,20 @@ test('keeps source and run ID together and shows stored values without inference
 
 test('shows selected edge power throughput quality and system input energy in the results table', async () => {
   const row = {
-    source_id: 'power-source', run_id: 'abc00001', model_name: 'resnet50',
-    timestamp: '2000-01-01 00:00:00', task: 'IMAGE_CLASSIFICATION', backend: 'hailort',
-    device: 'device0', target_id: 'hailo8', batch_size: '1', warmup_runs: '10',
-    metadata: { inference_mode: 'async_queue', worker_count: '4' },
+    source_id: 'power-source', run_id: 'e2e-fixture', model_name: 'resnet50',
+    timestamp: '2000-01-01 00:00:00', task: 'IMAGE_CLASSIFICATION', backend: 'deepx',
+    device: 'device0', target_id: 'deepx', batch_size: '1', warmup_runs: '10',
+    metadata: { inference_mode: 'e2e', worker_count: '' },
     metrics: {
-      result_dataset: 'edge_power_selected', mode: 'async-runtime-return-w4',
-      throughput_samples_per_sec: 320.125, 'Top-1 Accuracy': 62.25,
+      result_dataset: 'edge_power_selected', mode: 'system-e2e',
+      throughput_samples_per_sec: 160.125, 'Top-1 Accuracy': 68.25,
+      'Average Latency (ms)': 2.1257,
+      'P99 Latency (ms)': 2.8752,
       quality_metric: 'Top-1 Accuracy', incremental_mean_w: 2.56,
       incremental_j_per_sample: 0.007996876220226474,
-      power_scope: 'jetson_dc_input', measurement_boundary: 'framework_runtime_call_return',
+      power_scope: 'jetson_dc_input', measurement_boundary: 'system_e2e_after_warmup_including_evaluator_compute',
     },
-    raw_row: { result_dataset: 'edge_power_selected', mode: 'async-runtime-return-w4',
+    raw_row: { result_dataset: 'edge_power_selected', mode: 'system-e2e',
       quality_metric: 'Top-1 Accuracy', samples_processed: '256' },
     artifacts: {},
   }
@@ -62,10 +64,14 @@ test('shows selected edge power throughput quality and system input energy in th
   }))
 
   render(<ResultsPanel onToggleCompare={() => {}} selectedKeys={new Set()} />)
-  await screen.findByText('320.13')
+  await screen.findByText('160.13')
   expect(screen.getByRole('columnheader', { name: '증가 에너지 (mJ/샘플)' })).toBeTruthy()
   expect(screen.getByText('8.00')).toBeTruthy()
-  expect(screen.getByText('Top-1 Accuracy 62.25%')).toBeTruthy()
+  expect(screen.getByText('Top-1 Accuracy 68.25%')).toBeTruthy()
+  expect(screen.getByRole('columnheader', { name: '평균 Runtime 지연 (ms)' })).toBeTruthy()
+  expect(screen.getByRole('columnheader', { name: 'P99 Runtime 지연 (ms)' })).toBeTruthy()
+  expect(screen.getByText('2.126')).toBeTruthy()
+  expect(screen.getByText('2.875')).toBeTruthy()
   expect(screen.getByText(/Jetson DC 입력 기준 시스템 전력/)).toBeTruthy()
-  expect(screen.getByText(/Async Runtime-call · W4/)).toBeTruthy()
+  expect(screen.queryByText(/W4/)).toBeNull()
 })

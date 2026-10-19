@@ -76,7 +76,8 @@ cd "$REPO/backend"
 python3 -m app.services.edge_power_import \
   "$ARCHIVE/edge-power/selected-results.csv" \
   "$ARCHIVE" \
-  "$REPO/framework/results/edge-power-selected.csv"
+  "$REPO/framework/results/edge-power-selected.csv" \
+  --mode system-e2e
 ```
 
 웹 **결과** 화면의 CSV source 등록란에 생성된
@@ -86,12 +87,12 @@ python3 -m app.services.edge_power_import \
 `incremental_j_per_sample`(J/샘플)에 1,000을 곱한 표시값이다. 상세에는
 정확한 측정 구간과 원본·보관 경로가 남는다.
 
-비동기 worker 4 결과는 `framework_runtime_call_return`, 동기 결과는
-`system_e2e_after_warmup_including_evaluator_compute` 기준이다. 서로 다른
-구간의 처리량을 같은 측정치로 해석하지 않는다. 전력 범위인
+동기 회차의 처리량·전력 구간은
+`system_e2e_after_warmup_including_evaluator_compute`다. 표에 함께 보이는
+평균·P99 지연시간은 각 `results.csv`의 Runtime 호출 기준 기록으로, 위 구간의
+System E2E 지연시간을 뜻하지 않는다. 전력 범위인
 `jetson_dc_input`은 Jetson DC 입력 기준 시스템 전력이다. 보관본에 `manifest.sha256`이 있으면
 `$ARCHIVE/edge-power/`에서 `sha256sum -c manifest.sha256 --quiet`로 검사한다.
-비동기 품질 값은 해당 선택 회차의 별도 품질 패스 `quality_*` 값이다.
 서로 다른 보드의 입력 전력 차이에는 호스트의 영향도 포함된다.
 
 ## 상태와 지표 읽기
