@@ -8,9 +8,11 @@ INA3221은 Jetson 어댑터의 약 19 V DC 입력 +선에 직렬로 연결되어
 
 ## 프레임워크 경로
 
-`--power-trace`를 켜면 `Ina3221Collector`가 별도 Python 프로세스에서 `smbus2`로 센서를 읽는다. 프레임워크는 워밍업 이후 60초 idle 기준선을 기록한 뒤 추론 구간을 기록한다. 기본 샘플 간격은 약 0.1초다. `--monitor`를 추가하면 벤더/시스템 telemetry도 수집하지만 원시 전력의 출처는 INA3221이다. 옵션을 끄면 센서를 열지 않는다. 센서가 없을 때 결과의 `power_trace_status`는 `unavailable`이며, 추론 결과를 0 W로 대체하지 않는다.
+`--power-trace`를 켜면 `Ina3221Collector`가 별도 Python 프로세스에서 `smbus2`로 센서를 읽는다. 현재 코드에서는 벤치마크 프로세스의 초기 검증을 마친 뒤, 자동 준비·데이터 로드·모델 로드 전에 60초 Idle을 기록한다. 준비와 워밍업 중에는 기록을 멈추고 실제 추론 구간에서 재개한다. 기본 샘플 간격은 약 0.1초다. `--monitor`를 추가하면 벤더/시스템 telemetry도 수집하지만 원시 전력의 출처는 INA3221이다. 옵션을 끄면 센서를 열지 않는다. 센서가 없을 때 결과의 `power_trace_status`는 `unavailable`이며, 추론 결과를 0 W로 대체하지 않는다.
 
-`power/<run_id>.power.csv`에는 `baseline`과 `inference` phase, 측정 시각, W, 샘플 상태와 오류 코드를 남긴다. 결과 CSV에는 동일한 run ID와 전력 CSV 경로·SHA-256·측정 범위를 남긴다. 원시 trace 분석 스크립트는 완결된 trace와 해시를 확인한 후 다음을 계산한다.
+`power/<run_id>.power.csv`에는 `baseline`과 `inference` phase, 측정 시각, W, 샘플 상태와 오류 코드를 남긴다. 결과 CSV에는 동일한 run ID와 전력 CSV 경로·SHA-256·측정 범위 및 `power_baseline_state=preload_framework_idle`을 남긴다. 이 기준선과 추론 전력의 차이는 로드된 런타임·모델의 상주 비용 및 추론 중 호스트 활동을 함께 포함한다. 준비 작업에 쓰인 에너지 자체는 적분 구간에 포함되지 않는다. 원시 trace 분석 스크립트는 완결된 trace와 해시를 확인한 후 다음을 계산한다.
+
+워밍업 후 Idle 기준과 모델·데이터 로드 전 Idle 기준을 구분한다. 두 기준의 결과는 따로 보고한다.
 
 - `idle_median_w`: baseline 전력 샘플의 중앙값
 - `inference_mean_w`: 추론 구간 전력을 사다리꼴 적분한 에너지 ÷ 실측 시간
