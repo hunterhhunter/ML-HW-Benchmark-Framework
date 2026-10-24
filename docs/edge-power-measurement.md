@@ -12,7 +12,7 @@ INA3221은 Jetson 어댑터의 약 19 V DC 입력 +선에 직렬로 연결되어
 
 `power/<run_id>.power.csv`에는 `baseline`과 `inference` phase, 측정 시각, W, 샘플 상태와 오류 코드를 남긴다. 결과 CSV에는 동일한 run ID와 전력 CSV 경로·SHA-256·측정 범위 및 `power_baseline_state=preload_framework_idle`을 남긴다. 이 기준선과 추론 전력의 차이는 로드된 런타임·모델의 상주 비용 및 추론 중 호스트 활동을 함께 포함한다. 준비 작업에 쓰인 에너지 자체는 적분 구간에 포함되지 않는다. 원시 trace 분석 스크립트는 완결된 trace와 해시를 확인한 후 다음을 계산한다.
 
-워밍업 후 Idle 기준과 모델·데이터 로드 전 Idle 기준을 구분한다. 두 기준의 결과는 따로 보고한다.
+과거 워밍업 후 Idle 기준 결과와 현재 모델·데이터 로드 전 Idle 기준 결과는 구분한다. 별도 실행 후 Idle을 기록하더라도 로드 전 Idle과 평균하지 않는다.
 
 - `idle_median_w`: baseline 전력 샘플의 중앙값
 - `inference_mean_w`: 추론 구간 전력을 사다리꼴 적분한 에너지 ÷ 실측 시간
