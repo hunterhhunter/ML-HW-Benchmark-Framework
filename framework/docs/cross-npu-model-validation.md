@@ -125,7 +125,7 @@ smoke에서 `output[0]=start_logits`, `output[1]=end_logits`와 동일 answer sp
 현재 evaluator는 question, special, padding 위치를 제외하는 persisted context mask를
 사용하지 않는다. strict logit parity와 전체 task-level 평가는 미승인 상태다.
 남은 evaluator 조건은
-[Rebellions 트러블슈팅](rbln-troubleshooting.md)을 따른다.
+[Rebellions 트러블슈팅](../../docs/vendors/rebellions/rbln-troubleshooting.md)을 따른다.
 
 ### Mobilint ARIES
 
@@ -135,7 +135,7 @@ standalone 문자열 평가와 이전 framework의 token-coordinate 평가는 me
 다르므로 두 값을 직접 비교하지 않는다. 현재 `main.py` 실행은 새 CSV, run ID,
 package snapshot을 모은 뒤 strict/current evidence로 승격한다.
 legacy attempt와 metric 정의는
-[Mobilint 컴파일 실험 기록](../../docs/mobilint-compilation-experiments.md)을
+[Mobilint 컴파일 실험 기록](../../docs/vendors/mobilint/mobilint-compilation-experiments.md)을
 따른다.
 
 ## 6. Llama 3.1 8B와 Llama 3.2 3B
@@ -147,7 +147,7 @@ legacy attempt와 metric 정의는
   다만 exact registry entry가 없어 nearest preset fallback을 사용했으므로
   `conditional`로 유지한다.
 
-실행 중 문제 해결은 [Furiosa RNGD 트러블슈팅](../../docs/furiosa-rngd-troubleshooting.md)을
+실행 중 문제 해결은 [Furiosa RNGD 트러블슈팅](../../docs/vendors/furiosa/furiosa-rngd-troubleshooting.md)을
 따른다.
 
 ### Rebellions CA22
@@ -158,12 +158,12 @@ legacy attempt와 metric 정의는
 smoke에서는 엔진 실행과 async 회계, 종료 시 context 해제를 확인한다. 성능과 품질은 별도로 측정한다.
 
 세부 artifact와 runtime 계약은
-[Rebellions ATOM Llama vLLM 검증 보고서](rbln-vllm-atom-validation.md)를 따른다.
+[Rebellions ATOM Llama vLLM 검증 보고서](../../docs/vendors/rebellions/rbln-vllm-atom-validation.md)를 따른다.
 
 ### Mobilint ARIES
 
 두 모델의 동기 및 async 실행 명령과 artifact 준비 계약은
-[Mobilint ARIES Transformer·LLM 실행 가이드](../../docs/mobilint-aries-transformers.md)에
+[Mobilint ARIES Transformer·LLM 실행 가이드](../../docs/vendors/mobilint/mobilint-aries-transformers.md)에
 있다. 모델 해제와 NPU 메모리 반환까지 확인한다.
 Llama 3.2 3B는 성공 실행 보고가 있으나 run ID, 전체 sample 수,
 tokenizer/checkpoint hash와 결과 CSV가 아직 중앙 ledger에 묶이지 않았으므로
