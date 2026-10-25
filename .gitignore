@@ -35,6 +35,8 @@ mobilint-bert-compile*.log
 presentation/
 
 # Generated benchmark result artifacts
+/result/
+/results/
 framework/results/*
 !framework/results/README.md
 framework/results/details/
@@ -61,5 +63,3 @@ framework/tools/board_single_probe.py
 docs/명령어 모음
 *.log
 ,
-/result/
-/results/

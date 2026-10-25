@@ -1,8 +1,11 @@
 # 벤치마크 결과 파일
 
-기본 결과 CSV는 `benchmark_results.csv`다. 웹 결과 화면은 로컬 기본 CSV가 있으면 이를 읽는다.
+기본 결과 CSV는 `benchmark_results.csv`다. 실행 시 생성되는 결과와
+측정 자료는 로컬에만 저장하며 Git에서 추적하지 않는다. 웹 결과 화면은
+로컬 기본 CSV가 있으면 이를 읽는다.
 CLI에서 `--results-path`를 지정하면 해당 CSV의 상위 디렉터리가 그 실행의
-결과 root가 된다. 실행 결과 CSV·details·trace·예약 파일은 로컬에서 관리한다.
+결과 root가 된다. 기본 CSV를 포함한 실행 결과 CSV·details·trace·예약
+파일은 Git에서 추적하지 않는다.
 
 ## 파일과 실행 ID
 
@@ -20,6 +23,8 @@ CLI에서 `--results-path`를 지정하면 해당 CSV의 상위 디렉터리가 
 상위 디렉터리를 기준으로 하는 상대 경로다. CSV 필드의 정의와 저장·복구
 순서는 [`result_store.py`](../src/core/result_store.py)와
 [개발자 결과 저장 장](../../docs/developer-guide/09-result-persistence.md)에 있다.
+구조가 다른 과거 결과 파일은 현재 프레임워크의 기본 결과 파일로 읽거나
+열을 임의로 보정하지 않는다.
 
 ## 결과를 읽을 때
 
