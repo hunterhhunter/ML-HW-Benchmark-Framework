@@ -36,6 +36,7 @@ _LAZY_EXPORTS = {
     "DirectResizePreprocess": ".preprocess_strategies",
     "SQuADPreprocessStrategy": ".preprocess_strategies",
     "TimeSeriesPreprocessStrategy": ".preprocess_strategies",
+    "AntennaSelectionLoader": ".antenna_selection_loader",
 }
 
 
@@ -84,6 +85,13 @@ def create_dataloader(model_spec: Model_Spec, **kwargs) -> DataLoader:
     if backend == "deepx":
         return _load_export("DeepXDataLoader")(model_spec, **kwargs)
     if backend in ("hailort", "hailo", "hailo8"):
+        if task == Task.ANTENNA_SELECTION:
+            from preprocessor.hailo_mmimo_fc_hth import preprocess_hailo_mmimo_fc_hth
+            
+            kwargs.setdefault("input_transform", preprocess_hailo_mmimo_fc_hth)
+            return _load_export("AntennaSelectionLoader")(
+                model_spec, **kwargs
+            )
         if task == Task.IMAGE_CLASSIFICATION:
             return _load_export("HailoImageClassificationLoader")(
                 model_spec, **kwargs

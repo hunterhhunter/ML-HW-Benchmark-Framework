@@ -105,7 +105,14 @@ SUPPORTED_PROFILES: Dict[str, Dict[str, Any]] = {
         "default_dataset_path": "datasets/etth1/ETTh1.csv",
         "prepare_model_script": "models/prepare_ttm_r2.py",
         "prepare_dataset_script": "datasets/prepare_etth1.py"
-    }
+    },
+    "mmimo-fc-hth-pruned": {
+    "task": Task.ANTENNA_SELECTION,
+    "input_shapes": {"mmimo/input_layer1": (1, 1, 1, 256)},
+    "input_dtype": {"mmimo/input_layer1": "float32"},
+    "output_shapes": {"mmimo/conv3": (1, 1, 1, 16)},
+    "default_dataset_path": "datasets/test_data_all.bin",
+}
 }
 
 def _parse_onnx_io_names(onnx_path: str) -> tuple[list[str], list[str]]:
