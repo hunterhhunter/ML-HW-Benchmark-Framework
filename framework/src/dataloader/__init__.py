@@ -138,6 +138,8 @@ def create_dataloader(model_spec: Model_Spec, **kwargs) -> DataLoader:
         return _load_export("BertQALoader")(model_spec, **kwargs)
     elif task == Task.TIME_SERIES_FORECASTING:
         return _load_export("ETTmLoader")(model_spec, **kwargs)
+    elif task == Task.ANTENNA_SELECTION:
+        return _load_export("AntennaSelectionLoader")(model_spec, **kwargs)
     else:
         raise ValueError(f"현재 '{task.name}' Task를 지원하는 DataLoader가 구현되어 있지 않습니다.")
 
@@ -161,6 +163,7 @@ __all__ = [
     "DeepXObjectDetectionLoader",
     "DeepXInstanceSegmentationLoader",
     "DeepXPoseEstimationLoader",
+    "AntennaSelectionLoader",
     "create_dataloader",
     "PreprocessStrategy",
     "MLPerfResNet50Preprocess",
