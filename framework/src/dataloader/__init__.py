@@ -90,7 +90,7 @@ def create_dataloader(model_spec: Model_Spec, **kwargs) -> DataLoader:
             
             kwargs.setdefault("input_transform", preprocess_hailo_mmimo_fc_hth)
             return _load_export("AntennaSelectionLoader")(
-                model_spec, **kwargs
+                model_spec, **kwargs  # 여기서 kwargs 에 input_transform이 preprocess_hailo_mmimo_fc_hth임을 알림
             )
         if task == Task.IMAGE_CLASSIFICATION:
             return _load_export("HailoImageClassificationLoader")(

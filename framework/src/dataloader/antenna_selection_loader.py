@@ -16,7 +16,7 @@ OUTPUTS_CSV = "inference_outputs_fp32.csv"
 class AntennaSelectionLoader(DataLoader):
     def __init__(self, model_spec: Model_Spec, dataset_path: str, **kwargs):
         self.input_name = next(iter(model_spec.input_shapes))
-        self.input_transform = kwargs.get("input_transform")
+        self.input_transform = kwargs.get("input_transform") # preprocess/hailo_mmimo_fc_hth로 바뀜 , init.py 참조  
 
         # Load binary test inputs: (N, 256) little-endian float64
         self.samples = np.memmap(dataset_path, dtype="<f8", mode="r").reshape(-1, 256)

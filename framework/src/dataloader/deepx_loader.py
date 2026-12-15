@@ -39,6 +39,7 @@ class DeepXDataLoader(DataLoader):
             Task.NLP_GENERATION,
             Task.QUESTION_ANSWERING,
             Task.TIME_SERIES_FORECASTING,
+            Task.ANTENNA_SELECTION,
         )
 
     @classmethod
@@ -80,6 +81,11 @@ class DeepXDataLoader(DataLoader):
             from .ettm_loader import ETTmLoader
 
             return ETTmLoader
+        if task == Task.ANTENNA_SELECTION:
+            from .antenna_selection_loader import AntennaSelectionLoader
+
+            return AntennaSelectionLoader 
+            # 데이터 원본은 (256,) / dxxn 모델에서 요구하는 건 (1,256) , 이 변환은 프레임워크에서 원래 있던 기능
 
         supported = ", ".join(item.name for item in cls.supported_tasks())
         raise ValueError(
