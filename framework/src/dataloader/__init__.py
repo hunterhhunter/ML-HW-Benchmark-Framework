@@ -36,6 +36,7 @@ _LAZY_EXPORTS = {
     "DirectResizePreprocess": ".preprocess_strategies",
     "SQuADPreprocessStrategy": ".preprocess_strategies",
     "TimeSeriesPreprocessStrategy": ".preprocess_strategies",
+    "AntennaSelectionLoader": ".antenna_selection_loader",
 }
 
 
@@ -84,6 +85,13 @@ def create_dataloader(model_spec: Model_Spec, **kwargs) -> DataLoader:
     if backend == "deepx":
         return _load_export("DeepXDataLoader")(model_spec, **kwargs)
     if backend in ("hailort", "hailo", "hailo8"):
+        if task == Task.ANTENNA_SELECTION:
+            from preprocessor.hailo_mmimo_fc_hth import preprocess_hailo_mmimo_fc_hth
+            
+            kwargs.setdefault("input_transform", preprocess_hailo_mmimo_fc_hth)
+            return _load_export("AntennaSelectionLoader")(
+                model_spec, **kwargs  # 여기서 kwargs 에 input_transform이 preprocess_hailo_mmimo_fc_hth임을 알림
+            )
         if task == Task.IMAGE_CLASSIFICATION:
             return _load_export("HailoImageClassificationLoader")(
                 model_spec, **kwargs
@@ -130,6 +138,8 @@ def create_dataloader(model_spec: Model_Spec, **kwargs) -> DataLoader:
         return _load_export("BertQALoader")(model_spec, **kwargs)
     elif task == Task.TIME_SERIES_FORECASTING:
         return _load_export("ETTmLoader")(model_spec, **kwargs)
+    elif task == Task.ANTENNA_SELECTION:
+        return _load_export("AntennaSelectionLoader")(model_spec, **kwargs)
     else:
         raise ValueError(f"현재 '{task.name}' Task를 지원하는 DataLoader가 구현되어 있지 않습니다.")
 
@@ -153,6 +163,7 @@ __all__ = [
     "DeepXObjectDetectionLoader",
     "DeepXInstanceSegmentationLoader",
     "DeepXPoseEstimationLoader",
+    "AntennaSelectionLoader",
     "create_dataloader",
     "PreprocessStrategy",
     "MLPerfResNet50Preprocess",
