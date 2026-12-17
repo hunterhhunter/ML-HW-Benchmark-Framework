@@ -19,6 +19,7 @@ _LAZY_EXPORTS = {
     "LatencyOnlyEvaluator": ".latency_evaluator",
     "InstanceSegmentationEvaluator": ".instance_segmentation_evaluator",
     "PoseEstimationEvaluator": ".pose_estimation_evaluator",
+    "AntennaSelectionEvaluator": ".antenna_selection_evaluator",
 }
 
 _LEGACY_LATENCY_VISION_MODELS = {
@@ -112,6 +113,9 @@ def create_evaluator(model_spec: Model_Spec, **kwargs) -> Evaluator:
     elif task == Task.TIME_SERIES_FORECASTING:
         from .time_series_forecasting_evaluator import TimeSeriesForecastingEvaluator
         return TimeSeriesForecastingEvaluator(**kwargs)
+    elif task == Task.ANTENNA_SELECTION:
+        from .antenna_selection_evaluator import AntennaSelectionEvaluator
+        return AntennaSelectionEvaluator(**kwargs)
 
     else:
         raise ValueError(f"현재 '{task.name}' Task를 지원하는 Evaluator가 구현되어 있지 않습니다.")
@@ -128,5 +132,6 @@ __all__ = [
     "LatencyOnlyEvaluator",
     "InstanceSegmentationEvaluator",
     "PoseEstimationEvaluator",
-    "create_evaluator"
+    "AntennaSelectionEvaluator",
+    "create_evaluator",
 ]

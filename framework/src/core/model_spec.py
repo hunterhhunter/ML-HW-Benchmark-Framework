@@ -19,6 +19,7 @@ class Task(Enum):
     MATMUL = auto()
     CONV2D = auto()
     TIME_SERIES_FORECASTING = auto()
+    ANTENNA_SELECTION = auto()
 
 @dataclass(frozen=True)
 class Model_Spec:

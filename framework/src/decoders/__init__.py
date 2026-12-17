@@ -21,6 +21,11 @@ _LAZY_EXPORTS = {
     "HailoYoloV8PoseRawHeadDecoder": ".hailo_yolov8_pose",
     "DeepXYoloV8PoseRawHeadDecoder": ".deepx_yolov8_pose",
     "RegulusYoloV8PoseRawHeadDecoder": ".regulus_yolov8_pose",
+    "LOGITS_KEY": ".antenna_selection",
+    "TOP_K_KEY": ".antenna_selection",
+    "AntennaSelectionDecoder": ".antenna_selection",
+    "RawAntennaSelectionDecoder": ".antenna_selection",
+    "HailoAntennaSelectionDecoder": ".antenna_selection",
 }
 
 
@@ -46,6 +51,8 @@ def __getattr__(name: str):
 
 def create_decoder(model_spec: Model_Spec, **kwargs):
     """Return a task/backend specific decoder, or None when no decoder is needed."""
+    if model_spec.task == Task.ANTENNA_SELECTION:
+        return create_antenna_selection_decoder(model_spec, **kwargs)
     if model_spec.task == Task.OBJECT_DETECTION:
         return create_object_detection_decoder(model_spec, **kwargs)
     if model_spec.task in {
@@ -226,7 +233,35 @@ def create_object_detection_decoder(model_spec: Model_Spec, **kwargs) -> Detecti
         conf_threshold=conf_threshold,
         iou_threshold=iou_threshold,
     )
+    
+def create_antenna_selection_decoder(
+    model_spec: Model_Spec, **kwargs
+) -> AntennaSelectionDecoder:
+    backend = str(kwargs.get("backend", "")).lower()
+    runtime_options = kwargs.get("runtime_options") or {}
+    select_k = kwargs.get("select_k", runtime_options.get("select_k", 8))
+    output_name = kwargs.get("output_name", runtime_options.get("output_name"))
+    num_antennas = kwargs.get(
+        "num_antennas", runtime_options.get("num_antennas")
+    )
+    if num_antennas is None and model_spec.output_shapes:
+        first_name, first_shape = next(iter(model_spec.output_shapes.items()))
+        if output_name is None and not str(first_name).startswith("__auto"):
+            output_name = first_name
+        non_singleton = [int(dim) for dim in first_shape if int(dim) > 1]
+        if non_singleton:
+            num_antennas = non_singleton[-1]
+        elif first_shape:
+            num_antennas = int(first_shape[-1])
 
+    decoder_kwargs = {
+        "select_k": select_k,
+        "num_antennas": num_antennas,
+        "output_name": output_name,
+    }
+    if backend in {"hailort", "hailo", "hailo8", "hailo10h"}:
+        return _load_export("HailoAntennaSelectionDecoder")(**decoder_kwargs)
+    return _load_export("RawAntennaSelectionDecoder")(**decoder_kwargs)
 
 __all__ = [
     "DETECTIONS_KEY",
@@ -242,4 +277,10 @@ __all__ = [
     "create_decoder",
     "create_object_detection_decoder",
     "nms_pure_numpy",
+    "LOGITS_KEY",
+    "TOP_K_KEY",
+    "AntennaSelectionDecoder",
+    "RawAntennaSelectionDecoder",
+    "HailoAntennaSelectionDecoder",
+    "create_antenna_selection_decoder",
 ]
