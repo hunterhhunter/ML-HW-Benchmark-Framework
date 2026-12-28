@@ -497,10 +497,12 @@ def _merge_runtime_option_layers(
 def _validate_precompiled_artifact(
     target, artifact_value: str | None
 ) -> Path:
-    expected_suffix = f".{target.artifact_format.lstrip('.').lower()}"
+    suffixes = (".plan", ".engine") if target.target_id == "tensorrt" else (
+        f".{target.artifact_format.lstrip('.').lower()}",
+    )
     error_message = (
         f"--artifact for target '{target.target_id}' must resolve to an "
-        f"existing regular {expected_suffix} file."
+        f"existing regular {' or '.join(suffixes)} file."
     )
     if not artifact_value:
         raise ValueError(error_message)
@@ -510,10 +512,67 @@ def _validate_precompiled_artifact(
         raise ValueError(error_message) from exc
     if (
         not artifact_path.is_file()
-        or artifact_path.suffix.lower() != expected_suffix
+        or artifact_path.suffix.lower() not in suffixes
     ):
         raise ValueError(error_message)
     return artifact_path
+
+
+def _configure_tensorrt(args, compile_options, runtime_options):
+    """Resolve one CUDA device and avoid silently building over a supplied plan."""
+    if args.batch_size < 1:
+        raise ValueError("TensorRT requires a positive --batch-size")
+    if args.worker_count not in (None, 1):
+        raise ValueError("TensorRT uses one execution context and requires --worker-count 1")
+    if args.compile and args.artifact:
+        raise ValueError("TensorRT --artifact requires --no-compile")
+    if not args.compile and compile_options:
+        raise ValueError("TensorRT --compile-option requires --compile")
+    if not args.compile and args.onnx and not Path(args.onnx).exists():
+        raise ValueError(f"TensorRT --onnx does not exist: {args.onnx}")
+    unknown = set(runtime_options) - {"device_id"}
+    if unknown:
+        raise ValueError(f"Unsupported TensorRT runtime options: {sorted(unknown)}")
+    requested = runtime_options.get("device_id", compile_options.get("device_id", 0))
+    if type(requested) not in (int, str):
+        raise ValueError("TensorRT device_id must be an integer")
+    device_id = int(requested)
+    if device_id < 0 or int(compile_options.get("device_id", device_id)) != device_id:
+        raise ValueError("TensorRT compiler and runtime require the same nonnegative device_id")
+    runtime_options["device_id"] = device_id
+    if args.compile:
+        compile_options["device_id"] = device_id
+        compile_options.setdefault("opt_batch", args.batch_size)
+        compile_options.setdefault("max_batch", args.batch_size)
+        minimum = int(compile_options.get("min_batch", 1))
+        if not minimum <= args.batch_size <= int(compile_options["max_batch"]):
+            raise ValueError("TensorRT --batch-size is outside the requested optimization profile")
+        if args.inference_mode == "async_queue" and minimum != 1:
+            raise ValueError("TensorRT async_queue requires a minimum batch of 1")
+
+
+def _validate_tensorrt_batches(args, runtime, loader):
+    low, high = runtime.min_batch_size, runtime.max_batch_size
+    if not low <= args.batch_size <= high:
+        raise ValueError(
+            f"TensorRT batch {args.batch_size} is outside profile [{low}, {high}]"
+        )
+    if args.inference_mode == "async_queue":
+        if low != 1:
+            raise ValueError("TensorRT async_queue requires a minimum batch of 1")
+        return
+    if low == 1:
+        return
+    metadata = loader.get_metadata()
+    count = metadata.get("total_samples")
+    if not isinstance(count, Integral) or metadata.get("is_static_batched"):
+        return
+    full, tail = divmod(count, args.batch_size)
+    if 0 < tail < low and (args.max_steps is None or args.max_steps > full):
+        raise ValueError(
+            f"TensorRT final batch of {tail} samples is below the profile minimum "
+            f"of {low}. Use a dynamic profile that accepts the final batch."
+        )
 
 
 def _validate_target_task(target, task: Task, batch_size: int) -> None:
@@ -1012,8 +1071,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--image-preprocess-mode", type=str, default="auto", choices=["auto", "normalized", "raw"], help="이미지 전처리 dtype 모드. raw는 resize/crop 후 0..255 픽셀을 전달합니다.")
     parser.add_argument("--image-preprocess-profile", type=str, default="auto", help="Mobilint raw vision artifact preprocessing profile (기본: auto)")
     parser.add_argument("--image-resize-mode", type=str, default="auto", choices=["auto", "direct", "letterbox"], help="객체 탐지 이미지 resize 모드. Hailo object detection은 auto에서 letterbox를 사용합니다.")
-    parser.add_argument("--target", type=str, default=None, help="실행 target_id (예: cpu, cuda, furiosa-rngd, furiosa-rngd-torch, mobilint-aries, mobilint-regulus, hailo8, rbln-static, rbln-vllm). 지정 시 backend/device보다 우선합니다.")
-    parser.add_argument("--backend", type=str, default="onnxruntime", choices=["onnxruntime", "iree", "vllm", "hailort", "deepx", "furiosa_llm", "furiosa", "rngd", "furiosa_torch", "rbln", "rbln_vllm"], help="추론을 실행할 백엔드 (기본: onnxruntime)")
+    parser.add_argument("--target", type=str, default=None, help="실행 target_id (예: cpu, cuda, tensorrt, furiosa-rngd, furiosa-rngd-torch, mobilint-aries, mobilint-regulus, hailo8, rbln-static, rbln-vllm). 지정 시 backend/device보다 우선합니다.")
+    parser.add_argument("--backend", type=str, default="onnxruntime", choices=["onnxruntime", "tensorrt", "iree", "vllm", "hailort", "deepx", "furiosa_llm", "furiosa", "rngd", "furiosa_torch", "rbln", "rbln_vllm"], help="추론을 실행할 백엔드 (기본: onnxruntime)")
     parser.add_argument("--device", type=str, default="cpu", help="추론 장치 (예: cpu, cuda, 기본: cpu)")
     parser.add_argument("--compile", dest="compile", action="store_true", default=True, help="target에 compiler가 있으면 컴파일을 수행합니다.")
     parser.add_argument("--no-compile", dest="compile", action="store_false", help="target compiler를 사용하지 않고 원본 artifact를 runtime에 전달합니다.")
@@ -1453,6 +1512,7 @@ _SAFE_RUNTIME_BACKENDS = frozenset(
         "mobilint",
         "mobilint_llm",
         "onnxruntime",
+        "tensorrt",
         "rbln",
         "rbln_vllm",
         "furiosa_llm",
@@ -1611,6 +1671,15 @@ def _safe_runtime_diagnostics(runtime) -> dict:
     device = dict.get(value, "device")
     if device is not None:
         snapshot["device"] = _safe_identifier(device)
+    if type(backend) is str and backend == "tensorrt":
+        snapshot.update(_runtime_result_metadata(value))
+        digest = dict.get(value, "plan_sha256")
+        if type(digest) is str and len(digest) == 64 and set(digest) <= set("0123456789abcdef"):
+            snapshot["plan_sha256"] = digest
+        device_id = dict.get(value, "device_id")
+        if type(device_id) is int and device_id >= 0:
+            snapshot["device_id"] = device_id
+        return snapshot
     if type(backend) is str and backend == "mobilint":
         adapter_id = dict.get(value, "tensor_boundary_adapter_id")
         if adapter_id == MOBILINT_TTM_R2_ADAPTER_ID:
@@ -1669,7 +1738,19 @@ def _safe_runtime_diagnostics(runtime) -> dict:
 def _runtime_result_metadata(runtime_diagnostics) -> dict[str, object]:
     if type(runtime_diagnostics) is not dict:
         return {}
-    if dict.get(runtime_diagnostics, "backend") == "mobilint":
+    backend = dict.get(runtime_diagnostics, "backend")
+    if type(backend) is not str:
+        return {}
+    if backend == "tensorrt":
+        version = dict.get(runtime_diagnostics, "runtime_version")
+        binding = dict.get(runtime_diagnostics, "execution_binding")
+        if (
+            type(version) is str and _safe_identifier(version) != _REDACTED_IDENTIFIER
+            and type(binding) is str and binding == "tensorrt_native"
+        ):
+            return {"runtime_version": version, "execution_binding": "tensorrt_native"}
+        return {}
+    if backend == "mobilint":
         if (
             dict.get(runtime_diagnostics, "tensor_boundary_adapter_id")
             == MOBILINT_TTM_R2_ADAPTER_ID
@@ -1791,7 +1872,7 @@ def _async_run_metadata(
     decoder_metadata=None,
     result_metadata=None,
 ) -> dict:
-    artifact = (
+    artifact = args.artifact if args.backend == "tensorrt" else (
         args.onnx
         or args.hef
         or getattr(args, "fxb", None)
@@ -3861,7 +3942,7 @@ def _main_impl(stack: ExitStack):
             args.backend = target.runtime_name
             if device_was_default:
                 args.device = target.device
-        elif target.runtime_name == "hailort" and device_was_default:
+        elif target.runtime_name in {"hailort", "tensorrt"} and device_was_default:
             args.device = target.device
         if target.runtime_name == "hailort" and layout_was_default:
             args.layout = "NHWC"
@@ -3879,7 +3960,15 @@ def _main_impl(stack: ExitStack):
         sys.exit(1)
 
     try:
-        if target.target_id == "rbln-static":
+        if target.target_id == "tensorrt":
+            _configure_tensorrt(args, cli_compile_options, cli_runtime_options)
+            target = replace(target, monitor_options={
+                **target.monitor_options,
+                "nvidia": {"cuda_device_id": cli_runtime_options["device_id"]},
+            })
+        if target.target_id == "rbln-static" or (
+            target.target_id == "tensorrt" and not args.compile
+        ):
             args.artifact = str(
                 _validate_precompiled_artifact(target, args.artifact)
             )
@@ -3905,7 +3994,7 @@ def _main_impl(stack: ExitStack):
         
     # 누락된 인자(default) 주입 (Zero-Config)
     # onnx 경로: default_onnx_path가 있으면 우선 사용, 없으면 default_model_path로 fallback
-    if args.onnx is None:
+    if args.onnx is None and not (args.backend == "tensorrt" and not args.compile):
         if "default_onnx_path" in profile:
             args.onnx = _resolve_framework_path(profile["default_onnx_path"])
         elif "default_model_path" in profile:
@@ -4171,6 +4260,8 @@ def _main_impl(stack: ExitStack):
             sys.exit(1)
     elif target.compiler_name and not args.compile:
         print(f"[Compiler] --no-compile 지정됨. 원본 artifact를 runtime에 전달합니다: {artifact_path}")
+    if target.target_id == "tensorrt":
+        args.artifact = str(artifact_path.resolve())
 
     mobilint_vision_profile = None
     regulus_pose_profile = None
@@ -4267,7 +4358,8 @@ def _main_impl(stack: ExitStack):
         Task.POSE_ESTIMATION,
     ):
         # 이미지 데이터셋 디렉토리 옆에 .cache_npz 자동 지정
-        loader_kwargs["cache_dir"] = os.path.join(os.path.abspath(args.dataset), ".cache_npz")
+        if args.backend != "tensorrt":
+            loader_kwargs["cache_dir"] = os.path.join(os.path.abspath(args.dataset), ".cache_npz")
     elif task_enum == Task.NLP_GENERATION:
         # val.json 옆 .cache_npz 자동 지정
         loader_kwargs["cache_dir"] = os.path.join(
@@ -4432,6 +4524,13 @@ def _main_impl(stack: ExitStack):
 
     try:
         runtime.load(compiled_model)
+        if args.backend == "tensorrt":
+            try:
+                _validate_tensorrt_batches(args, runtime, loader)
+            except BaseException:
+                runtime.unload()
+                raise
+            print(f"[TensorRT] cuda:{runtime.device_id} plan_sha256={runtime.plan_sha256}")
     except BaseException:
         if preloaded_loader is not None:
             preloaded_loader.close()

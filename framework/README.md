@@ -1,6 +1,6 @@
 # AI Benchmark Framework
 
-ONNX Runtime, vLLM과 벤더 NPU Runtime을 같은 실행 흐름에 연결하는 벤치마크 프레임워크입니다.
+ONNX Runtime, TensorRT, vLLM과 벤더 NPU Runtime을 같은 실행 흐름에 연결하는 벤치마크 프레임워크입니다.
 모델 프로필에 준비 스크립트가 있는 기본 경로에서는 누락된 모델·데이터를 준비할 수
 있습니다. 벤더 SDK와 HEF·DXNN·MXQ·RBLN·FXB 같은 장치 artifact는 각 target의
 조건에 맞게 준비해야 합니다. Runtime·Compiler·Monitor는 `target_id`로 조합합니다.
@@ -47,9 +47,9 @@ TTM-R2의 Furiosa/RBLN/ARIES 당시 검증 조건은 [TTM-R2 기록](docs/ttm-r2
 
 | 모델 이름 | 태스크 | 주요 실행 경로 | 데이터셋 |
 |---|---|---|---|
-| `resnet50` | 이미지 분류 | onnxruntime / `rbln-static` | ImageNet-1K |
-| `yolov5m` | 객체 탐지 | onnxruntime / `rbln-static` | COCO128 |
-| `yolov8s-pose` | 자세 추정 (OKS AP) | onnxruntime CPU/CUDA | COCO 2017 val |
+| `resnet50` | 이미지 분류 | onnxruntime / `tensorrt` / `rbln-static` | ImageNet-1K |
+| `yolov5m` | 객체 탐지 | onnxruntime / `tensorrt` / `rbln-static` | COCO128 |
+| `yolov8s-pose` | 자세 추정 (OKS AP) | onnxruntime CPU/CUDA / `tensorrt` | COCO 2017 val |
 | `bert-base-uncased` | 텍스트 분류 (SST-2) | onnxruntime / `mobilint-aries` / `rbln-static` | SST-2 numpy |
 | `bert-base-uncased-squad-v1` | 질문 답변 (SQuAD) | onnxruntime / `mobilint-aries` / `rbln-static` | SQuAD numpy |
 | `llama-3.1-8b` | 텍스트 생성 | vllm / `rbln-vllm` (ATOM 8장 공식, 1장 opt-in 용량 실험) | SQuAD 2.0 |
@@ -181,6 +181,7 @@ submission·compliance·audit를 구현하지 않습니다. 기존
 |---|---|---|---|---|---|
 | `cpu` | `onnxruntime` | - | `system` | `onnx` | CPU baseline |
 | `cuda` | `onnxruntime` | - | `nvidia`, `system` | `onnx` | NVIDIA GPU ONNX 실행 |
+| `tensorrt` | `tensorrt` | `tensorrt` | `nvidia`, `system` | `plan` | [TensorRT 엔진 빌드 및 재사용](../docs/vendors/nvidia/tensorrt-native-runtime.md) |
 | `vllm-cpu` | `vllm` | - | `system` | `hf_model` | CPU vLLM 생성, CPU용 vLLM backend 필요 |
 | `vllm-cuda` | `vllm` | - | `nvidia`, `system` | `hf_model` | NVIDIA GPU vLLM 생성 |
 | `furiosa-rngd` | `furiosa_llm` | - | `system` | `fxb` | Furiosa RNGD LLM 생성 |

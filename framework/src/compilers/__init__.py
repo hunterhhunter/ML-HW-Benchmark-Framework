@@ -108,6 +108,13 @@ register_compiler(CompilerEntry(
     description="DEEPX DX-COM compiler backend for ONNX to DXNN artifacts",
 ))
 
+register_compiler(CompilerEntry(
+    name="tensorrt",
+    module="compilers.tensorrt_compiler",
+    class_name="TensorRTCompiler",
+    description="NVIDIA TensorRT compiler for ONNX to CUDA engine plans",
+))
+
 __all__ = [
     "Compiler",
     "CompileResult",

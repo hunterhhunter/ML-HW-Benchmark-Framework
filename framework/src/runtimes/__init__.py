@@ -87,6 +87,7 @@ def __getattr__(name: str):
     """하위 호환용 lazy class export."""
     exports = {
         "OnnxRuntime": ("runtimes.onnx_rt", "OnnxRuntime"),
+        "TensorRTRuntime": ("runtimes.tensorrt_rt", "TensorRTRuntime"),
         "VllmRuntime": ("runtimes.vllm_rt", "VllmRuntime"),
         "IREERuntime": ("runtimes.iree_rt", "IREERuntime"),
         "MockNpuRuntime": ("runtimes.mock_npu_rt", "MockNpuRuntime"),
@@ -121,6 +122,13 @@ register_runtime(RuntimeEntry(
     class_name="OnnxRuntime",
     aliases=("onnx",),
     description="ONNX Runtime backend",
+))
+
+register_runtime(RuntimeEntry(
+    name="tensorrt",
+    module="runtimes.tensorrt_rt",
+    class_name="TensorRTRuntime",
+    description="Native TensorRT plan execution on CUDA",
 ))
 
 register_runtime(RuntimeEntry(
@@ -220,6 +228,7 @@ __all__ = [
     "list_runtimes",
     "create_runtime",
     "OnnxRuntime",
+    "TensorRTRuntime",
     "IREERuntime",
     "VllmRuntime",
     "MockNpuRuntime",

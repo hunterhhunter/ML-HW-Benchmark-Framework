@@ -51,6 +51,7 @@ return CompileResult(
 | `iree` | `mlir` | IREE compiler backend |
 | `mock_npu` | `vendor_mock_npu` | SDK-free NPU compiler wiring 검증용 |
 | `deepx` | `dxcom`, `dx_com` | DEEPX DX-COM compiler backend |
+| `tensorrt` | | NVIDIA TensorRT 10 이상에서 ONNX를 CUDA용 `.plan`으로 빌드 |
 
 ## Compile-aware 실행 흐름
 
@@ -67,6 +68,17 @@ return CompileResult(
 `--no-compile`은 compiler 호출을 건너뛰는 옵션입니다. ONNX처럼 원본을 직접
 실행하는 target은 원본 경로를 사용할 수 있지만, native artifact가 필요한
 target에는 그 형식의 사전 컴파일 파일을 명시해야 합니다.
+
+### TensorRT 엔진 빌드
+
+`--target tensorrt`로 빌드하려면 실행 환경에 `tensorrt`와 `cuda-bindings`가
+필요합니다. 매번 새 엔진을 만들며, 호환되는 엔진을 직접 재사용하려면
+`--no-compile --artifact <경로>`를 지정합니다.
+
+- 동적 배치 모델은 `--compile-option min_batch=1 --compile-option opt_batch=4 --compile-option max_batch=16`처럼 범위를 지정합니다. 배치 외 동적 축은 모델 프로필에 선언한 양의 정수로 고정합니다.
+- 고정 배치 모델은 세 옵션이 모두 ONNX의 배치 크기와 일치해야 합니다. 예를 들어 배치 4로 고정한 모델은 `--batch-size 4`와 함께 `--compile-option min_batch=4`를 지정합니다.
+- `workspace_bytes`의 기본값은 1 GiB, `device_id`의 기본값은 0입니다. 빌드와 실행에 사용할 GPU를 바꾸려면 두 단계의 장치 번호를 맞춥니다.
+- 입출력에 shape tensor를 사용하는 모델은 지원하지 않습니다.
 
 ## 새 Compiler 추가
 

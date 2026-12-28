@@ -315,6 +315,20 @@ register_target(TargetSpec(
 ))
 
 register_target(TargetSpec(
+    target_id="tensorrt",
+    label="NVIDIA TensorRT Native",
+    runtime_name="tensorrt",
+    device="cuda",
+    compiler_name="tensorrt",
+    monitor_names=("nvidia", "system"),
+    artifact_format="plan",
+    accelerator_vendor="NVIDIA",
+    accelerator_name="CUDA GPU",
+    capabilities=("onnx", "local", "gpu"),
+    description="Build a TensorRT plan from ONNX or load a prebuilt engine",
+))
+
+register_target(TargetSpec(
     target_id="vllm-cuda",
     label="NVIDIA CUDA / vLLM",
     runtime_name="vllm",
