@@ -9,6 +9,18 @@
   text-align: left;
 }
 
+.license-footer {
+  margin-top: auto;
+  padding: 16px 0;
+  font-size: 13px;
+  text-align: right;
+}
+
+.license-footer a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
 .header {
   display: flex;
   align-items: center;

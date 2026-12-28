@@ -49,6 +49,9 @@ RUN UV_NO_CACHE=1 uv pip install --python /opt/venv/bin/python -r /tmp/backend-r
 COPY backend ./backend
 COPY framework ./framework
 COPY --from=frontend-build /build/frontend/dist ./frontend/dist
+COPY THIRD_PARTY_NOTICES.md ./
+COPY LICENSES/ ./LICENSES/
+COPY docs/licensing/models-and-datasets.md docs/licensing/provenance.csv ./docs/licensing/
 
 RUN mkdir -p /app/framework/models /app/framework/datasets /app/framework/results /root/.cache/huggingface
 

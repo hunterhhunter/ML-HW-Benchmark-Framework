@@ -57,6 +57,9 @@ function App() {
         }
       }} />}
     </main>
+    <footer className="license-footer">
+      <a href="/third-party-licenses.txt" target="_blank" rel="noopener noreferrer">오픈소스 라이선스</a>
+    </footer>
   </div>
 }
 

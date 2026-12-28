@@ -6,6 +6,17 @@ ML 하드웨어 벤치마크 프레임워크와 실행·결과 조회용 웹 인
 구조·공용 인터페이스와 모델·NPU 확장은 [개발자 설명서](docs/developer-guide/README.md)를 참고하세요.
 [전체 문서 안내](docs/README.md)는 벤더 운영 가이드와 시점별 기록의 위치를 묶어 보여줍니다.
 
+## 제3자 라이선스
+
+이 프로젝트의 자체 코드에는 아직 라이선스를 지정하지 않았습니다.
+외부 소프트웨어와 자산에는 각 권리자의 조건이 적용됩니다.
+
+- [런타임·전처리·후처리·평가 도구 고지](THIRD_PARTY_NOTICES.md) · [라이선스 원문](LICENSES/README.md)
+- [모델·토크나이저·데이터셋별 이용 조건](docs/licensing/models-and-datasets.md) · [파일별 출처](docs/licensing/provenance.csv)
+
+기본 설치와 GPU Docker 빌드에는 AGPL-3.0이 적용되는 Ultralytics와 THOP가 포함됩니다.
+장치별 SDK와 모델의 취득 및 재배포 조건은 사용 전에 별도로 확인하세요.
+
 ## 프로젝트 구조
 
 ```
