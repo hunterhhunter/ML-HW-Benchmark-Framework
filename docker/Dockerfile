@@ -52,6 +52,15 @@ COPY --from=frontend-build /build/frontend/dist ./frontend/dist
 COPY THIRD_PARTY_NOTICES.md ./
 COPY LICENSES/ ./LICENSES/
 COPY docs/licensing/models-and-datasets.md docs/licensing/provenance.csv ./docs/licensing/
+# Keep relative links in the bundled notices usable offline.
+COPY frontend/package-lock.json ./frontend/
+COPY frontend/public/third-party-licenses.txt ./frontend/public/
+COPY docker/Dockerfile ./docker/
+COPY docs/execution-environments.md ./docs/
+COPY docs/vendors/deepx/deepx-setup.md ./docs/vendors/deepx/
+COPY docs/vendors/mobilint/mobilint-bert-compilation.md ./docs/vendors/mobilint/
+COPY docs/vendors/nvidia/tensorrt-native-runtime.md ./docs/vendors/nvidia/
+COPY docs/vendors/rebellions/rbln-setup.md docs/vendors/rebellions/rbln-vllm-setup.md ./docs/vendors/rebellions/
 
 RUN mkdir -p /app/framework/models /app/framework/datasets /app/framework/results /root/.cache/huggingface
 
