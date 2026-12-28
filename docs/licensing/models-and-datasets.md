@@ -47,8 +47,8 @@
 | ImageNet-1K | [ILSVRC/imagenet-1k](https://huggingface.co/datasets/ILSVRC/imagenet-1k)는 비상업적 연구·교육 목적으로 이용한다. 공동 연구자가 접근하기 전에 해당 약관에 동의해야 한다. |
 | COCO val2017 | [COCO 이용 조건](https://cocodataset.org/dataset/termsofuse.htm)에 따르면 주석은 CC BY 4.0이다. 각 사진의 저작권 및 Flickr 이용 조건은 별도다. |
 | COCO128 | [준비 스크립트](../../framework/datasets/prepare_coco128.py)는 [Ultralytics YOLOv5 릴리스](https://github.com/ultralytics/yolov5/releases/tag/v1.0)에서 `coco128.zip`을 받는다. [COCO128 설명](https://docs.ultralytics.com/datasets/detect/coco128), ZIP의 고지, 원본 사진 및 변환된 라벨의 조건을 각각 확인한다. ZIP 전체의 재배포 조건은 미확인이다. |
-| SQuAD | BERT는 [SQuAD v1](https://huggingface.co/datasets/rajpurkar/squad), Llama는 v2 검증 자료를 사용한다. [공식 데이터](https://rajpurkar.github.io/SQuAD-explorer/)는 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)이다. [평가 코드 저장소의 MIT](https://github.com/rajpurkar/SQuAD-explorer/blob/master/LICENSE)와 구분한다. |
-| ETTh1 | [ETDataset](https://github.com/zhouhaoyi/ETDataset/blob/main/LICENSE)은 [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/)이다. 출처를 표시하고, 정규화·윈도 분할한 배열이 변형물에 해당하는지 확인한다. 변형물은 별도 허가 없이 공유하지 않는다. |
+| SQuAD | BERT는 [SQuAD v1](https://huggingface.co/datasets/rajpurkar/squad), Llama는 v2 검증 자료를 사용한다. [공식 데이터](https://rajpurkar.github.io/SQuAD-explorer/)는 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)이다. [평가 코드 저장소의 MIT](https://raw.githubusercontent.com/rajpurkar/SQuAD-explorer/eee5fdbf62f8613a7812b03419e6b29617b74fd1/LICENSE)와 구분한다. |
+| ETTh1 | [ETDataset](https://raw.githubusercontent.com/zhouhaoyi/ETDataset/1d16c8f4f943005d613b5bc962e9eeb06058cf07/LICENSE)은 [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/)이다. 출처를 표시하고, 정규화·윈도 분할한 배열이 변형물에 해당하는지 확인한다. 변형물은 별도 허가 없이 공유하지 않는다. |
 | SST-2·CIFAR-10 | [GLUE의 SST-2](https://huggingface.co/datasets/nyu-mll/glue)와 [CIFAR-10](https://huggingface.co/datasets/uoft-cs/cifar10)은 각각의 원본과 공급본에 대한 재배포 조건이 미확인이다. |
 
 ## 배포 전 확인

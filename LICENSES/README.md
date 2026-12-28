@@ -5,12 +5,15 @@
 설치 범위는 [제3자 고지](../THIRD_PARTY_NOTICES.md)와
 [출처 목록](../docs/licensing/provenance.csv)에서 확인할 수 있다.
 
+**저장소 사본**은 이 저장소에 포함된 파일이다. **외부 원문**은 확인한 버전의
+커밋에 고정한 텍스트 파일이다. 외부 접속이 제한된 환경에서는 저장소 사본을 열면 된다.
+
 ## 소스 및 웹에 함께 제공하는 고지
 
-| 대상 | 원문 및 출처 |
-|---|---|
-| Vite React TypeScript 템플릿의 설정과 웹 자산 | [MIT 허가문](Vite-template-MIT.txt) · [Vite v8.0.4](https://github.com/vitejs/vite/blob/v8.0.4/LICENSE) |
-| React, React DOM, Scheduler, Chart.js, react-chartjs-2, @kurkle/color | [웹 고지 전문](../frontend/public/third-party-licenses.txt) · [설치 버전](../frontend/package-lock.json) |
+| 대상 | 저장소 사본 | 출처 |
+|---|---|---|
+| Vite React TypeScript 템플릿의 설정과 웹 자산 | [MIT 허가문](Vite-template-MIT.txt) | [Vite v8.0.4](https://raw.githubusercontent.com/vitejs/vite/7339bdc915c297e16e6530f6ebcbb2509cb57f24/LICENSE) |
+| React, React DOM, Scheduler, Chart.js, react-chartjs-2, @kurkle/color | [웹 고지 전문](../frontend/public/third-party-licenses.txt) | [설치 버전](../frontend/package-lock.json) |
 
 웹 콘솔 하단의 **오픈소스 라이선스**에서 위 웹 고지를 열 수 있다.
 Vite가 빌드할 때 고지 파일을 `dist/third-party-licenses.txt`로 복사한다.
@@ -29,16 +32,17 @@ node scripts/third-party-licenses.mjs --check
 
 ## 설치하거나 참조하는 외부 구성요소
 
-| 대상 | 원문 및 출처 |
-|---|---|
-| Ultralytics와 YOLOv5 | [AGPL-3.0](AGPL-3.0.txt) · [8.4.24](https://github.com/ultralytics/ultralytics/blob/v8.4.24/LICENSE) · [YOLOv5 86fd1ab](https://github.com/ultralytics/yolov5/blob/86fd1ab270cb2f7e53ee7412cd4a0650bf4bcc51/LICENSE) · [THOP 2.0.18의 같은 라이선스](https://github.com/ultralytics/thop/blob/v2.0.18/LICENSE) |
-| ONNX 등 Apache-2.0 구성요소 | [Apache-2.0](Apache-2.0.txt) · [ONNX 1.20.1](https://github.com/onnx/onnx/blob/v1.20.1/LICENSE) |
-| IREE | [Apache-2.0 본문, LLVM 예외 및 로고 안내](IREE-3.10.0.txt) · [3.10.0](https://github.com/iree-org/iree/blob/v3.10.0/LICENSE) |
-| ONNX Runtime | [MIT 허가문](ONNX-Runtime-MIT.txt) · [1.24.4](https://github.com/microsoft/onnxruntime/blob/v1.24.4/LICENSE) |
-| HailoRT의 MIT 적용 부분 | [4.24.0 허가문](HailoRT-4.24.0-MIT.txt) · [원본](https://github.com/hailo-ai/hailort/blob/v4.24.0/hailort/LICENSE) · [5.3.0 허가문](HailoRT-5.3.0-MIT.txt) · [원본](https://github.com/hailo-ai/hailort/blob/v5.3.0/hailort/LICENSE) |
-| Mobilint Model Zoo 코드 | [BSD-3-Clause 허가문](Mobilint-Model-Zoo-BSD-3-Clause.txt) · [원본](https://github.com/mobilint/mblt-model-zoo/blob/master/LICENSE) |
-| COCO API | [저작권 및 재배포 조건](COCO-API.txt) · [원본](https://github.com/ppwwyyxx/cocoapi/blob/master/license.txt) |
-| SQuAD 평가 코드 | [MIT 허가문](SQuAD-MIT.txt) · [원본](https://github.com/rajpurkar/SQuAD-explorer/blob/master/LICENSE) |
+| 대상 | 저장소 사본 | 외부 원문 |
+|---|---|---|
+| Ultralytics, YOLOv5, THOP | [AGPL-3.0](AGPL-3.0.txt) | [Ultralytics 8.4.24](https://raw.githubusercontent.com/ultralytics/ultralytics/e95ce53a7f7ffbc695d012bd755345adc7d84926/LICENSE) · [YOLOv5 86fd1ab](https://raw.githubusercontent.com/ultralytics/yolov5/86fd1ab270cb2f7e53ee7412cd4a0650bf4bcc51/LICENSE) · [THOP 2.0.18](https://raw.githubusercontent.com/ultralytics/thop/e58d3055063f10d3331c803bada885f40c916f18/LICENSE) |
+| ONNX 등 Apache-2.0 구성요소 | [Apache-2.0](Apache-2.0.txt) | [ONNX 1.20.1](https://raw.githubusercontent.com/onnx/onnx/d3f6b795aedb48eaecc881bf5e8f5dd6efbe25b3/LICENSE) |
+| IREE | [Apache-2.0 본문, LLVM 예외 및 로고 안내](IREE-3.10.0.txt) | [IREE 3.10.0](https://raw.githubusercontent.com/iree-org/iree/ae97779f59a81bc56f804927be57749bb22548fa/LICENSE) |
+| ONNX Runtime | [MIT 허가문](ONNX-Runtime-MIT.txt) | [ONNX Runtime 1.24.4](https://raw.githubusercontent.com/microsoft/onnxruntime/2d924974ef147392ced8409d36bd6d2e7fcc8a74/LICENSE) |
+| HailoRT의 MIT 적용 부분 | [4.24.0 허가문](HailoRT-4.24.0-MIT.txt) | [HailoRT 4.24.0](https://raw.githubusercontent.com/hailo-ai/hailort/63adffec12da88f1e7cfdc07f2e07681671e83e8/hailort/LICENSE) |
+| HailoRT의 MIT 적용 부분 | [5.3.0 허가문](HailoRT-5.3.0-MIT.txt) | [HailoRT 5.3.0](https://raw.githubusercontent.com/hailo-ai/hailort/d503417f2a0db186a838390fb08690c4ea0f415e/hailort/LICENSE) |
+| Mobilint Model Zoo 코드 | [BSD-3-Clause 허가문](Mobilint-Model-Zoo-BSD-3-Clause.txt) | [mobilint/mblt-model-zoo](https://raw.githubusercontent.com/mobilint/mblt-model-zoo/f8c63679802ac01455b3e31f3fe063703b8526e2/LICENSE) |
+| COCO API | [저작권 및 재배포 조건](COCO-API.txt) | [ppwwyyxx/cocoapi](https://raw.githubusercontent.com/ppwwyyxx/cocoapi/2971b0430e0990f119c60c8708ca66d4a5fed5d0/license.txt) |
+| SQuAD 평가 코드 | [MIT 허가문](SQuAD-MIT.txt) | [rajpurkar/SQuAD-explorer](https://raw.githubusercontent.com/rajpurkar/SQuAD-explorer/eee5fdbf62f8613a7812b03419e6b29617b74fd1/LICENSE) |
 
 외부 패키지와 모델을 다시 배포할 때에는 해당 공급본의 추가 라이선스,
 저작권 표시 및 NOTICE도 확인한다. 이 목록에는 사용자가 별도로 설치하는
