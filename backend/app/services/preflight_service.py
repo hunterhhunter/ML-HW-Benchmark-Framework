@@ -69,6 +69,16 @@ def preview_benchmark(request: BenchmarkRunRequest) -> dict:
             errors.append("furiosa-rngd-torch requires batch size exactly 1")
         if request.worker_count not in (None, 1):
             errors.append("furiosa-rngd-torch requires worker count exactly 1")
+    if (request.target_id or request.backend) == "tensorrt":
+        if request.compile is False:
+            if request.compile_options:
+                errors.append("TensorRT 엔진을 재사용할 때는 컴파일 옵션을 비워 두세요")
+            if Path(request.artifact_path or "").suffix.lower() not in {".plan", ".engine"}:
+                errors.append("TensorRT 엔진을 재사용하려면 .plan 또는 .engine 파일을 --artifact로 지정하세요")
+        elif request.artifact_path:
+            errors.append("TensorRT 엔진을 재사용하려면 컴파일 안 함(--no-compile)을 선택하세요")
+        if request.worker_count not in (None, 1):
+            errors.append("TensorRT는 실행 컨텍스트당 worker 1개를 지원합니다")
 
     profile = None
     try:

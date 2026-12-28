@@ -48,8 +48,9 @@ def _collect_own_pids() -> Set[int]:
 class NvidiaCollector(Collector):
     """NVIDIA GPU 메트릭 수집기. nvidia-ml-py (NVML) 래핑."""
 
-    def __init__(self, gpu_index: int = 0):
+    def __init__(self, gpu_index: int = 0, *, cuda_device_id: Optional[int] = None):
         self._gpu_index = gpu_index
+        self._cuda_device_id = cuda_device_id
         self._handle = None
         self._vram_baseline_mb: float = 0.0
         self._vram_after_load_mb: float = 0.0
@@ -72,7 +73,20 @@ class NvidiaCollector(Collector):
         if self._handle is not None:
             return
         pynvml.nvmlInit()
-        self._handle = pynvml.nvmlDeviceGetHandleByIndex(self._gpu_index)
+        try:
+            if self._cuda_device_id is None:
+                self._handle = pynvml.nvmlDeviceGetHandleByIndex(self._gpu_index)
+            else:
+                # CUDA_VISIBLE_DEVICES may remap CUDA ordinals relative to NVML.
+                from cuda.bindings import runtime as cudart
+
+                status, bus_id = cudart.cudaDeviceGetPCIBusId(32, self._cuda_device_id)
+                if status != cudart.cudaError_t.cudaSuccess:
+                    raise RuntimeError(f"cudaDeviceGetPCIBusId failed with CUDA status {status}")
+                self._handle = pynvml.nvmlDeviceGetHandleByPciBusId(bus_id)
+        except Exception:
+            pynvml.nvmlShutdown()
+            raise
 
         try:
             self._gpu_name = pynvml.nvmlDeviceGetName(self._handle)
