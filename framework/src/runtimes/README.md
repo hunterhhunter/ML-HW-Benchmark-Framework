@@ -27,6 +27,7 @@
 | name | aliases | 설명 |
 |---|---|---|
 | `onnxruntime` | `onnx` | ONNX Runtime backend |
+| `tensorrt` | - | [NVIDIA TensorRT](../../../docs/vendors/nvidia/tensorrt-native-runtime.md) 엔진을 실행하고 CUDA 스트림 동기화 후 NumPy 출력을 반환 |
 | `vllm` | - | vLLM generation backend |
 | `iree` | `mlir` | `unsupported_reason`이 설정된 실행 불가 placeholder |
 | `mock_npu` | `vendor_mock_npu` | SDK-free NPU plugin 검증 runtime |

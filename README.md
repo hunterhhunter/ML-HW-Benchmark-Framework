@@ -23,7 +23,7 @@ ML-HW-Benchmark-Framework/
 
 현재 프레임워크는 `--backend`/`--device` 직접 선택 방식과 함께 `target_id` 중심 실행을 지원합니다. `target_id`는 runtime, compiler, monitor, artifact format, device selector, capability를 하나로 묶는 실행 단위입니다.
 
-- 일반·개발 target: `cpu`, `cuda`, `vllm-cpu`, `vllm-cuda`, `vendor_mock_npu`
+- 일반·개발 target: `cpu`, `cuda`, `tensorrt`, `vllm-cpu`, `vllm-cuda`, `vendor_mock_npu`
 - 벤더 NPU target: `hailo8`, `hailo10h`, `deepx`, `mobilint-aries`, `mobilint-regulus`, `mobilint-aries-llm`, `furiosa-rngd`, `furiosa-rngd-torch`, `rbln-static`, `rbln-vllm`
 - `vendor_mock_npu`는 실제 벤더 SDK 없이 registry, compile cache, monitor wiring을 검증하기 위한 mock NPU plugin입니다.
 - 실제 벤더 NPU는 core 실행 흐름 수정 없이 Runtime/Compiler/Monitor adapter를 추가하고 target registry에 조합을 등록하는 방식으로 확장합니다.
@@ -33,6 +33,7 @@ target 등록은 해당 host의 SDK·장치·artifact 준비나 모델 조합의
 실행 조건은 [사용자 설명서](docs/user-guide/02-configuration.md)를 참조하세요.
 
 벤더별 환경과 실행 절차는 다음 문서를 참조하세요.<br>
+NVIDIA GPU에서 ONNX를 TensorRT 엔진으로 빌드하거나 기존 엔진을 실행하려면 [TensorRT 네이티브 런타임 가이드](docs/vendors/nvidia/tensorrt-native-runtime.md)를 참조하세요.<br>
 DEEPX DX-COM/DX-RT/driver 설치와 `deepx` target 실행 절차는 [DEEPX 가이드](docs/vendors/deepx/deepx-setup.md)를 참조하세요.<br>
 Hailo-8/10H native async 규약과 ResNet50·YOLOv5m 실행 예시는 [Hailo 가이드](docs/vendors/hailo/hailo-async-runtime.md)를 참조하세요.<br>
 Jetson 입력단 INA3221 전력 측정 방법과 해석 범위는 [엣지 전력 가이드](docs/edge-power-measurement.md)를 참조하세요.<br>

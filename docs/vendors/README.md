@@ -5,6 +5,10 @@
 확인된 에지 조합은 [모델별 실행 명세](../../framework/docs/model-execution-specs/resnet50.md),
 Runtime 구현 위치는 [개발자 벤더 구현 지도](../developer-guide/10-vendor-implementation-map.md)를 따른다.
 
+## NVIDIA
+
+- [TensorRT 네이티브 런타임](nvidia/tensorrt-native-runtime.md)에서 ONNX 빌드, 엔진 재사용, 배치 설정과 측정 범위를 확인한다.
+
 ## Hailo
 
 - 실행·비동기: [Hailo-8/10H Runtime](hailo/hailo-async-runtime.md)
