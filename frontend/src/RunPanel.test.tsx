@@ -33,6 +33,39 @@ test('Hailo preview omits layout until the user chooses it', async () => {
   expect(screen.getByText(/--model yolov8s-pose/)).toBeTruthy()
 })
 
+test('TensorRT target sends a prebuilt plan with compilation disabled', async () => {
+  let previewBody: unknown
+  vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
+    if (String(input).endsWith('/benchmark/catalog')) return Response.json({
+      profiles: [{ model_name: 'resnet50', task: 'IMAGE_CLASSIFICATION' }],
+      targets: [
+        { target_id: 'cuda', label: 'CUDA', runtime_name: 'onnxruntime', device: 'cuda', artifact_format: 'onnx' },
+        { target_id: 'tensorrt', label: 'TensorRT', runtime_name: 'tensorrt', device: 'cuda', artifact_format: 'plan' },
+      ],
+      runner_profiles: [], cli_options: [],
+    })
+    if (String(input).endsWith('/results/sources')) return Response.json({ sources: [] })
+    if (String(input).endsWith('/benchmark/preview')) {
+      previewBody = JSON.parse(String(init?.body))
+      return Response.json({ argv: [], errors: [], warnings: [], asset_checks: {} })
+    }
+    throw new Error(String(input))
+  }))
+
+  render(<RunPanel />)
+  await screen.findByRole('option', { name: 'TensorRT' })
+  fireEvent.change(screen.getByLabelText('타깃'), { target: { value: 'tensorrt' } })
+  expect(screen.getByText(/Runtime: tensorrt .* Artifact: plan/)).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('컴파일 artifact 경로'), { target: { value: 'resnet50.plan' } })
+  fireEvent.click(screen.getByText('기본·고급 실행 옵션'))
+  fireEvent.change(screen.getByLabelText('컴파일'), { target: { value: 'off' } })
+  fireEvent.click(screen.getByRole('button', { name: '설정 검토' }))
+  await screen.findByText('실행 전 확인')
+  expect(previewBody).toEqual({
+    model: 'resnet50', target_id: 'tensorrt', artifact_path: 'resnet50.plan', compile: false,
+  })
+})
+
 test('reset removes optional options and clears the reviewed command', async () => {
   vi.stubGlobal('fetch', vi.fn(async (input: string) => {
     if (String(input).endsWith('/benchmark/catalog')) return Response.json({

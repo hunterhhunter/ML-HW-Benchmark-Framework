@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import httpx
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
@@ -98,6 +99,10 @@ def test_catalog_exposes_registry_without_claiming_device_verification():
     cpu = next(item for item in body["targets"] if item["target_id"] == "cpu")
     assert cpu["registered"] is True
     assert cpu["hardware_verified"] is False
+    trt = next(item for item in body["targets"] if item["target_id"] == "tensorrt")
+    assert trt["compiler_name"] == trt["runtime_name"] == "tensorrt"
+    assert trt["artifact_format"] == "plan"
+    assert trt["hardware_verified"] is False
     assert "backends" not in body["profiles"][0]
 
 
@@ -134,6 +139,48 @@ def test_preview_reports_known_target_restrictions():
     assert any("batch size" in error for error in rbln["errors"])
     furiosa = asyncio.run(call({"model": "resnet50", "target_id": "furiosa-rngd-torch", "compile": False}))
     assert any("--no-compile" in error for error in furiosa["errors"])
+    trt = {"model": "resnet50", "target_id": "tensorrt"}
+    missing = asyncio.run(call({**trt, "compile": False}))
+    assert any("--artifact" in error for error in missing["errors"])
+    invalid = asyncio.run(call({**trt, "compile": False, "artifact_path": "resnet50.onnx"}))
+    assert any(".plan" in error for error in invalid["errors"])
+    ambiguous = asyncio.run(call({**trt, "artifact_path": "resnet50.plan"}))
+    assert any("--no-compile" in error for error in ambiguous["errors"])
+    rebuild = asyncio.run(call({
+        **trt, "compile": False, "artifact_path": "resnet50.plan", "compile_options": {"max_batch": "4"},
+    }))
+    assert any("컴파일 옵션" in error for error in rebuild["errors"])
+    concurrent = asyncio.run(call({**trt, "inference_mode": "async_queue", "worker_count": 2}))
+    assert any("worker" in error for error in concurrent["errors"])
+
+
+@pytest.mark.parametrize("suffix", [".onnx", ".plan", ".engine"])
+def test_tensorrt_preview_builds_from_onnx_or_reuses_engine(suffix, tmp_path, monkeypatch):
+    asset = tmp_path / f"resnet 50{suffix}"
+    asset.touch()
+    monkeypatch.setenv("WEB_ASSET_ROOTS", str(tmp_path))
+    monkeypatch.delenv("WEB_RUNNERS_FILE", raising=False)
+    build = suffix == ".onnx"
+    field = "onnx_path" if build else "artifact_path"
+
+    async def call():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            return await client.post("/api/benchmark/preview", json={
+                "target_id": "tensorrt", "model": "resnet50", "batch_size": 4,
+                "compile": build, field: str(asset),
+            })
+
+    response = asyncio.run(call())
+    assert response.status_code == 200
+    body = response.json()
+    assert not body["errors"]
+    assert body["resolved_target"]["runtime_name"] == "tensorrt"
+    assert body["resolved_target"]["device"] == "cuda"
+    assert body["argv"][2:] == [
+        "--model", "resnet50", "--target", "tensorrt",
+        "--onnx" if build else "--artifact", str(asset),
+        "--batch-size", "4", "--compile" if build else "--no-compile",
+    ]
 
 
 def test_explicit_runner_must_match_target_and_model(tmp_path, monkeypatch):
